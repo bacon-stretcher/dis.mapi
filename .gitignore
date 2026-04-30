@@ -1,4 +1,18 @@
-*.dll
+
+# Output artifacts
+mapi/
+ab/
+mailmgr/
+demilayr/
+vforms/
+framewrk/
+store/
 *.yaml
+*_test.dll
+*_master.asm
 *.annotated.asm
+
+# Python cache
 __pycache__/
+
+*.dll
