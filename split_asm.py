@@ -5,6 +5,7 @@ import capstone
 import struct
 import pattern_matcher
 import shutil
+import subprocess
 
 def format_bytes_as_db(byte_str):
     parts = []
@@ -78,7 +79,6 @@ def generate_hierarchy(yaml_file):
     filename = meta['filename']
 
     # We must assemble the source asm first to get the bytes
-    import subprocess
     subprocess.run(['nasm', '-f', 'bin', filename+'.asm', '-o', filename], check=True)
 
     with open(filename, 'rb') as f:
