@@ -102,15 +102,20 @@ def generate_hierarchy(yaml_file):
         ""
     ]
 
-    offset_to_segment = {}
-    for seg in meta['segments']:
-        offset_to_segment[seg['offset']] = seg
+    sorted_segments = sorted(meta['segments'], key=lambda x: x['offset'])
+    offset_to_segment = {seg['offset']: seg for seg in sorted_segments}
 
     i = 0
+    seg_idx = 0
+    num_segs = len(sorted_segments)
     while i < len(file_data):
+        # Ensure seg_idx points to the first segment that starts after or at i
+        while seg_idx < num_segs and sorted_segments[seg_idx]['offset'] < i:
+            seg_idx += 1
+
         seg = offset_to_segment.get(i)
 
-        if seg and (i == seg['offset']):
+        if seg:
             seg_dir = os.path.join(output_dir, f"seg_{seg['id']:02d}")
             os.makedirs(seg_dir, exist_ok=True)
 
@@ -181,10 +186,15 @@ def generate_hierarchy(yaml_file):
         else:
             # Not in a segment, process as raw data until next segment
             chunk_size = min(16, len(file_data) - i)
+
+            # Find next segment offset
+            temp_seg_idx = seg_idx
+            while temp_seg_idx < num_segs and sorted_segments[temp_seg_idx]['offset'] <= i:
+                temp_seg_idx += 1
+
             next_seg_offset = len(file_data)
-            for s in meta['segments']:
-                if s['offset'] > i:
-                    next_seg_offset = min(next_seg_offset, s['offset'])
+            if temp_seg_idx < num_segs:
+                next_seg_offset = sorted_segments[temp_seg_idx]['offset']
 
             chunk_size = min(chunk_size, next_seg_offset - i)
 
