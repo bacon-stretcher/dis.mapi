@@ -8,6 +8,7 @@ import shutil
 
 LLM_ENDPOINT = os.environ.get("LLM_ENDPOINT", "http://localhost:11434/v1/chat/completions")
 LLM_MODEL = os.environ.get("LLM_MODEL", "llama3")
+LLM_TIMEOUT = int(os.environ.get("LLM_TIMEOUT", "600"))
 
 def call_llm(prompt, system_prompt="You are an expert reverse engineer analyzing 16-bit x86 MS-DOS/Windows NE assembly."):
     headers = {
@@ -23,7 +24,10 @@ def call_llm(prompt, system_prompt="You are an expert reverse engineer analyzing
     }
 
     try:
-        response = requests.post(LLM_ENDPOINT, headers=headers, json=data)
+        # Use (connect, read) timeout tuple.
+        # 5 seconds to connect ensures the endpoint is active.
+        # LLM_TIMEOUT (default 600s) allows for slow local generation.
+        response = requests.post(LLM_ENDPOINT, headers=headers, json=data, timeout=(5, LLM_TIMEOUT))
         response.raise_for_status()
         return response.json()['choices'][0]['message']['content']
     except Exception as e:
