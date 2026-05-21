@@ -1,11 +1,18 @@
-import sys
+import functools
 import os
-import yaml
-import capstone
-import struct
-import pattern_matcher
 import shutil
+import struct
 import subprocess
+import sys
+
+import capstone
+import yaml
+
+import pattern_matcher
+
+@functools.lru_cache(maxsize=None)
+def get_capstone_md(arch, mode):
+    return capstone.Cs(arch, mode)
 
 def format_bytes_as_db(byte_str):
     parts = []
@@ -14,7 +21,7 @@ def format_bytes_as_db(byte_str):
     return "db\t" + ",".join(parts)
 
 def disassemble_bytes(data, arch=capstone.CS_ARCH_X86, mode=capstone.CS_MODE_16):
-    md = capstone.Cs(arch, mode)
+    md = get_capstone_md(arch, mode)
     instructions = []
     for i in md.disasm(data, 0):
         instructions.append({
