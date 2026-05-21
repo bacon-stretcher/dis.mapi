@@ -82,5 +82,22 @@ class TestSplitAsm(unittest.TestCase):
                 self.assertIn("Unknown data/code", lines[0])
                 self.assertIn("db\t0xff", lines[0])
 
+    def test_capstone_caching(self):
+        # Clear cache before test
+        split_asm.get_capstone_md.cache_clear()
+
+        # Mock split_asm.capstone.Cs
+        with patch('split_asm.capstone.Cs') as mock_cs:
+            # Call disassemble_bytes multiple times with same params
+            split_asm.disassemble_bytes(b'\x90')
+            split_asm.disassemble_bytes(b'\x90')
+
+            # Cs should have been called only once
+            self.assertEqual(mock_cs.call_count, 1)
+
+            # Call with different params
+            split_asm.disassemble_bytes(b'\x90', arch=1, mode=2)
+            self.assertEqual(mock_cs.call_count, 2)
+
 if __name__ == '__main__':
     unittest.main()
